@@ -400,5 +400,34 @@ export const mockDashboardData: DashboardData = {
       cardUrl: "#",
       status: "Em configuracao"
     }
+  ],
+  downloadFiles: [
+    {
+      robotName: "AMANTE_VICIADO1",
+      fileName: "AMANTE_VICIADO1_WINQ.psf",
+      fileType: ".psf",
+      fileSize: "12.4 MB",
+      status: "Beta",
+      downloadUrl: "#",
+      requiredPlan: "WIN Conservador"
+    },
+    {
+      robotName: "AMANTE_VICIADO3",
+      fileName: "AMANTE_VICIADO3_WINQ.psf",
+      fileType: ".psf",
+      fileSize: "14.8 MB",
+      status: "Bloqueado",
+      downloadUrl: "#",
+      requiredPlan: "WIN Performance"
+    },
+    {
+      robotName: "AMANTE_VICIADO4",
+      fileName: "AMANTE_VICIADO4_WDOQ.psf",
+      fileType: ".psf",
+      fileSize: "9.6 MB",
+      status: "Bloqueado",
+      downloadUrl: "#",
+      requiredPlan: "WDO Intraday"
+    }
   ]
 };

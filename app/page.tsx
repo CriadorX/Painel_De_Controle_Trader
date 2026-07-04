@@ -11,6 +11,8 @@ import {
   Clock3,
   CreditCard,
   Download,
+  FileDown,
+  FolderOpen,
   Gauge,
   LineChart,
   Lock,
@@ -20,6 +22,7 @@ import {
   PlayCircle,
   Power,
   QrCode,
+  Shield,
   Settings2,
   ShieldCheck,
   TrendingDown,
@@ -139,6 +142,21 @@ function ActionBadge({ action }: { action: string }) {
   );
 }
 
+function DownloadStatus({ status }: { status: string }) {
+  return (
+    <span
+      className={cn(
+        "rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em]",
+        status === "Liberado" && "border-profit/30 bg-profit/10 text-profit",
+        status === "Beta" && "border-warning/30 bg-warning/10 text-warning",
+        status === "Bloqueado" && "border-white/10 bg-white/5 text-slate-500"
+      )}
+    >
+      {status}
+    </span>
+  );
+}
+
 export default function DashboardPage() {
   const [dashboardData, setDashboardData] =
     useState<DashboardData>(mockDashboardData);
@@ -181,7 +199,8 @@ export default function DashboardPage() {
     performanceReports,
     tradingWindows,
     subscriptionPlans,
-    marketTickers
+    marketTickers,
+    downloadFiles
   } = dashboardData;
   const tickerLoop = [...marketTickers, ...marketTickers];
   const totalNetResult = performanceReports.reduce(
@@ -664,78 +683,207 @@ export default function DashboardPage() {
             </section>
 
             <section id="plans" className="rounded-lg border border-white/10 bg-graphite-850 p-4 md:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-4">
                 <div>
-                  <h2 className="text-base font-semibold text-white">
-                    Assinaturas dos Robos
+                  <p className="text-xs uppercase tracking-[0.22em] text-warning">
+                    Mercado Pago + Area de Downloads
+                  </p>
+                  <h2 className="mt-2 text-xl font-semibold text-white">
+                    Assinaturas e Arquivos dos Robos
                   </h2>
-                  <p className="mt-1 text-sm text-slate-500">
-                    Campo comercial para vender acesso mensal via Pix ou cartao.
+                  <p className="mt-1 max-w-3xl text-sm text-slate-500">
+                    Venda mensalidades por Pix ou cartao e libere arquivos .psf,
+                    .pfs, .profit ou .zip para assinantes ativos.
                   </p>
                 </div>
-                <span className="rounded-md border border-warning/20 bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning">
-                  Checkout em configuracao
+                <span className="inline-flex items-center gap-2 rounded-md border border-profit/20 bg-profit/10 px-3 py-1.5 text-xs font-semibold text-profit">
+                  <Shield size={15} />
+                  Liberacao apos confirmacao
                 </span>
               </div>
-              <div className="mt-5 grid gap-3 lg:grid-cols-3">
-                {subscriptionPlans.map((plan) => (
-                  <article
-                    key={`${plan.robotName}-${plan.planName}`}
-                    className="rounded-lg border border-white/10 bg-black/20 p-4"
-                  >
-                    <div className="flex items-start justify-between gap-3">
+
+              <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(340px,0.75fr)]">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-base font-semibold text-white">
+                      Planos Disponiveis
+                    </h3>
+                    <span className="rounded-md border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-slate-400">
+                      BRL / MES
+                    </span>
+                  </div>
+
+                  <div className="grid gap-3 lg:grid-cols-3">
+                    {subscriptionPlans.map((plan, index) => (
+                      <article
+                        key={`${plan.robotName}-${plan.planName}`}
+                        className={cn(
+                          "relative overflow-hidden rounded-lg border bg-black/25 p-4",
+                          index === 1
+                            ? "border-warning/40 shadow-[0_0_28px_rgba(255,209,102,0.08)]"
+                            : "border-white/10",
+                          plan.status === "Ativo" && "border-profit/40 bg-profit/5"
+                        )}
+                      >
+                        {index === 1 && (
+                          <span className="absolute right-0 top-0 rounded-bl-md bg-warning px-2 py-1 text-[10px] font-bold uppercase text-black">
+                            Popular
+                          </span>
+                        )}
+                        <div className="relative z-10">
+                          <p className="text-xs uppercase tracking-[0.18em] text-slate-500">
+                            {plan.asset}
+                          </p>
+                          <h4 className="mt-2 text-lg font-semibold text-white">
+                            {plan.planName}
+                          </h4>
+                          <p className="mt-1 font-mono text-xs text-slate-500">
+                            {plan.robotName}
+                          </p>
+                          <strong className="mt-5 block text-3xl font-semibold text-white">
+                            {currency.format(plan.monthlyPrice)}
+                            <span className="text-sm font-normal text-slate-500">/mes</span>
+                          </strong>
+                          <p className="mt-3 min-h-[72px] text-sm leading-6 text-slate-500">
+                            {plan.description}
+                          </p>
+                          <div className="mt-4 space-y-2 text-xs text-slate-400">
+                            <div className="flex items-center justify-between border-b border-white/5 pb-2">
+                              <span>Arquivo Profit</span>
+                              <span className="font-mono text-slate-200">.psf</span>
+                            </div>
+                            <div className="flex items-center justify-between border-b border-white/5 pb-2">
+                              <span>Janelas operacionais</span>
+                              <span className="text-profit">Incluido</span>
+                            </div>
+                            <div className="flex items-center justify-between">
+                              <span>Status</span>
+                              <span
+                                className={cn(
+                                  "font-medium",
+                                  plan.status === "Ativo" ? "text-profit" : "text-warning"
+                                )}
+                              >
+                                {plan.status}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="mt-5 grid grid-cols-2 gap-2">
+                            <a
+                              href={plan.pixUrl}
+                              className={cn(
+                                "inline-flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold",
+                                plan.pixUrl === "#"
+                                  ? "pointer-events-none border-white/10 bg-white/5 text-slate-500"
+                                  : "border-profit/30 bg-profit text-black"
+                              )}
+                            >
+                              <QrCode size={16} />
+                              Pix
+                            </a>
+                            <a
+                              href={plan.cardUrl}
+                              className={cn(
+                                "inline-flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold",
+                                plan.cardUrl === "#"
+                                  ? "pointer-events-none border-white/10 bg-white/5 text-slate-500"
+                                  : "border-white/10 bg-white/10 text-white"
+                              )}
+                            >
+                              <CreditCard size={16} />
+                              Cartao
+                            </a>
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+
+                  <div className="rounded-lg border border-white/10 bg-black/20 p-4">
+                    <div className="flex items-start gap-3">
+                      <CreditCard size={18} className="mt-1 text-[#009ee3]" />
                       <div>
-                        <h3 className="font-semibold text-white">{plan.planName}</h3>
-                        <p className="mt-1 font-mono text-sm text-slate-500">
-                          {plan.robotName} - {plan.asset}
+                        <h4 className="font-semibold text-white">
+                          Checkout via Mercado Pago
+                        </h4>
+                        <p className="mt-1 text-sm leading-6 text-slate-500">
+                          Transacoes seguras. O cliente assina via Pix ou cartao e,
+                          apos confirmacao, o arquivo do robo pode ser liberado na
+                          area de downloads.
                         </p>
                       </div>
-                      <span
-                        className={cn(
-                          "rounded-full border px-2.5 py-1 text-xs font-medium",
-                          plan.status === "Ativo"
-                            ? "border-profit/30 bg-profit/10 text-profit"
-                            : "border-warning/30 bg-warning/10 text-warning"
-                        )}
-                      >
-                        {plan.status}
-                      </span>
                     </div>
-                    <strong className="mt-5 block text-2xl font-semibold text-white">
-                      {currency.format(plan.monthlyPrice)}
-                      <span className="text-sm font-normal text-slate-500">/mes</span>
-                    </strong>
-                    <p className="mt-3 min-h-[48px] text-sm leading-6 text-slate-500">
-                      {plan.description}
+                  </div>
+                </div>
+
+                <aside className="rounded-lg border border-white/10 bg-black/25">
+                  <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+                    <div className="flex items-center gap-2">
+                      <FolderOpen size={18} className="text-profit" />
+                      <h3 className="font-semibold text-white">Area de Downloads</h3>
+                    </div>
+                    <span className="rounded bg-white/5 px-2 py-1 font-mono text-xs text-slate-400">
+                      .psf
+                    </span>
+                  </div>
+                  <div className="space-y-2 p-3">
+                    {downloadFiles.map((file) => (
+                      <article
+                        key={`${file.robotName}-${file.fileName}`}
+                        className="flex items-center gap-3 rounded-md border border-white/10 bg-graphite-900 p-3"
+                      >
+                        <div
+                          className={cn(
+                            "grid h-10 w-10 shrink-0 place-items-center rounded-md border",
+                            file.status === "Liberado"
+                              ? "border-profit/30 bg-profit/10 text-profit"
+                              : file.status === "Beta"
+                                ? "border-warning/30 bg-warning/10 text-warning"
+                                : "border-white/10 bg-white/5 text-slate-500"
+                          )}
+                        >
+                          {file.status === "Bloqueado" ? (
+                            <Lock size={18} />
+                          ) : (
+                            <FileDown size={18} />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-mono text-sm text-white">
+                            {file.fileName}
+                          </p>
+                          <div className="mt-1 flex flex-wrap items-center gap-2">
+                            <DownloadStatus status={file.status} />
+                            <span className="font-mono text-[11px] text-slate-500">
+                              {file.fileSize}
+                            </span>
+                            <span className="text-[11px] text-slate-500">
+                              {file.requiredPlan}
+                            </span>
+                          </div>
+                        </div>
+                        <a
+                          href={file.downloadUrl}
+                          className={cn(
+                            "grid h-9 w-9 shrink-0 place-items-center rounded-md border",
+                            file.downloadUrl === "#" || file.status === "Bloqueado"
+                              ? "pointer-events-none border-white/10 bg-white/5 text-slate-600"
+                              : "border-profit/30 bg-profit text-black"
+                          )}
+                          aria-label={`Baixar ${file.fileName}`}
+                        >
+                          <Download size={16} />
+                        </a>
+                      </article>
+                    ))}
+                  </div>
+                  <div className="border-t border-white/10 px-4 py-3">
+                    <p className="text-center text-xs leading-5 text-slate-500">
+                      Para instalar, importe o arquivo na plataforma Profit/Nelogica
+                      conforme o formato do robo.
                     </p>
-                    <div className="mt-5 grid grid-cols-2 gap-2">
-                      <a
-                        href={plan.pixUrl}
-                        className={cn(
-                          "inline-flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-medium",
-                          plan.pixUrl === "#"
-                            ? "pointer-events-none border-white/10 bg-white/5 text-slate-500"
-                            : "border-profit/30 bg-profit/10 text-profit"
-                        )}
-                      >
-                        <QrCode size={16} />
-                        Pix
-                      </a>
-                      <a
-                        href={plan.cardUrl}
-                        className={cn(
-                          "inline-flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-medium",
-                          plan.cardUrl === "#"
-                            ? "pointer-events-none border-white/10 bg-white/5 text-slate-500"
-                            : "border-profit/30 bg-profit/10 text-profit"
-                        )}
-                      >
-                        <CreditCard size={16} />
-                        Cartao
-                      </a>
-                    </div>
-                  </article>
-                ))}
+                  </div>
+                </aside>
               </div>
             </section>
 

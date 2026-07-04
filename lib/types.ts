@@ -4,6 +4,7 @@ export type EventImpact = "Alto" | "Medio" | "Baixo";
 export type ZoneTone = "profit" | "loss" | "warning";
 export type TradingWindowAction = "Ligar" | "Pausar" | "Desligar" | "Observar";
 export type MarketTickerTone = "positive" | "negative" | "neutral" | "warning";
+export type DownloadFileStatus = "Liberado" | "Bloqueado" | "Beta";
 
 export type EquityPoint = {
   day: string;
@@ -103,6 +104,16 @@ export type MarketTicker = {
   priority: number;
 };
 
+export type DownloadFile = {
+  robotName: string;
+  fileName: string;
+  fileType: string;
+  fileSize: string;
+  status: DownloadFileStatus;
+  downloadUrl: string;
+  requiredPlan: string;
+};
+
 export type DashboardData = {
   marketTickers: MarketTicker[];
   equityCurve: EquityPoint[];
@@ -113,4 +124,5 @@ export type DashboardData = {
   performanceReports: PerformanceReport[];
   tradingWindows: TradingWindow[];
   subscriptionPlans: SubscriptionPlan[];
+  downloadFiles: DownloadFile[];
 };

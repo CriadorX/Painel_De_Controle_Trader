@@ -2,6 +2,8 @@ import { createClient } from "@supabase/supabase-js";
 import { mockDashboardData } from "@/lib/mock-data";
 import type {
   DashboardData,
+  DownloadFile,
+  DownloadFileStatus,
   EconomicEvent,
   EquityPoint,
   EventImpact,
@@ -61,7 +63,8 @@ export async function getDashboardData(): Promise<DashboardData> {
     zonesResult,
     reportsResult,
     windowsResult,
-    plansResult
+    plansResult,
+    downloadsResult
   ] = await Promise.all([
       supabase
         .from("market_tickers")
@@ -96,7 +99,11 @@ export async function getDashboardData(): Promise<DashboardData> {
         .select(
           "robot_name,asset,plan_name,monthly_price,description,pix_url,card_url,status"
         )
-        .order("monthly_price")
+        .order("monthly_price"),
+      supabase
+        .from("download_files")
+        .select("robot_name,file_name,file_type,file_size,status,download_url,required_plan")
+        .order("robot_name")
     ]);
 
   const hasError =
@@ -108,7 +115,8 @@ export async function getDashboardData(): Promise<DashboardData> {
     reportsResult.error ||
     windowsResult.error ||
     plansResult.error ||
-    tickersResult.error;
+    tickersResult.error ||
+    downloadsResult.error;
 
   if (hasError) {
     console.error("Supabase dashboard fetch failed", hasError);
@@ -217,6 +225,16 @@ export async function getDashboardData(): Promise<DashboardData> {
     })
   );
 
+  const downloadFiles: DownloadFile[] = (downloadsResult.data ?? []).map((item) => ({
+    robotName: item.robot_name,
+    fileName: item.file_name,
+    fileType: item.file_type,
+    fileSize: item.file_size,
+    status: item.status as DownloadFileStatus,
+    downloadUrl: item.download_url,
+    requiredPlan: item.required_plan
+  }));
+
   return {
     marketTickers: marketTickers.length
       ? marketTickers
@@ -234,6 +252,9 @@ export async function getDashboardData(): Promise<DashboardData> {
       : mockDashboardData.tradingWindows,
     subscriptionPlans: subscriptionPlans.length
       ? subscriptionPlans
-      : mockDashboardData.subscriptionPlans
+      : mockDashboardData.subscriptionPlans,
+    downloadFiles: downloadFiles.length
+      ? downloadFiles
+      : mockDashboardData.downloadFiles
   };
 }
