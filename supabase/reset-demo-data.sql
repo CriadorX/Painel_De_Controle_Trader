@@ -3,7 +3,8 @@ truncate table
   public.robots,
   public.equity_curve,
   public.market_zones,
-  public.economic_events
+  public.economic_events,
+  public.performance_reports
 restart identity;
 
 insert into public.robots (name, asset, status, pnl, risk, strategy) values
@@ -40,3 +41,10 @@ insert into public.economic_events (event_time, title, impact, market) values
   ('09:30', 'Payroll EUA', 'Alto', 'USD, Indices'),
   ('11:00', 'PMI Servicos', 'Medio', 'EUR'),
   ('15:00', 'Discurso FOMC', 'Alto', 'Global');
+
+insert into public.performance_reports
+  (robot_name, asset, report_date, net_result, total_result, gross_profit, gross_loss, operations, win_rate, costs)
+values
+  ('AMANTE_VICIADO4', 'WDOQ', 'Ontem', 595.00, 595.00, 665.00, -70.00, 11, 90.91, 0.00),
+  ('AMANTE_VICIADO3', 'WINQ', 'Ontem', 7883.50, 8130.00, 8865.00, -735.00, 19, 94.74, -246.50),
+  ('AMANTE_VICIADO1', 'WINQ', 'Ontem', 2952.50, 3026.00, 3041.00, -15.00, 29, 96.55, -73.50);

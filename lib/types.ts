@@ -41,10 +41,24 @@ export type MarketZone = {
   tone: ZoneTone;
 };
 
+export type PerformanceReport = {
+  robotName: string;
+  asset: string;
+  reportDate: string;
+  netResult: number;
+  totalResult: number;
+  grossProfit: number;
+  grossLoss: number;
+  operations: number;
+  winRate: number;
+  costs: number;
+};
+
 export type DashboardData = {
   equityCurve: EquityPoint[];
   robots: Robot[];
   trades: Trade[];
   events: EconomicEvent[];
   zones: MarketZone[];
+  performanceReports: PerformanceReport[];
 };

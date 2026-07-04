@@ -147,7 +147,31 @@ export default function DashboardPage() {
     };
   }, []);
 
-  const { equityCurve, robots, trades, events, zones } = dashboardData;
+  const { equityCurve, robots, trades, events, zones, performanceReports } =
+    dashboardData;
+  const totalNetResult = performanceReports.reduce(
+    (total, report) => total + report.netResult,
+    0
+  );
+  const grossProfit = performanceReports.reduce(
+    (total, report) => total + report.grossProfit,
+    0
+  );
+  const grossLoss = Math.abs(
+    performanceReports.reduce((total, report) => total + report.grossLoss, 0)
+  );
+  const totalOperations = performanceReports.reduce(
+    (total, report) => total + report.operations,
+    0
+  );
+  const weightedWinRate =
+    totalOperations > 0
+      ? performanceReports.reduce(
+          (total, report) => total + report.winRate * report.operations,
+          0
+        ) / totalOperations
+      : 0;
+  const profitFactor = grossLoss > 0 ? grossProfit / grossLoss : grossProfit;
 
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,rgba(34,245,141,0.08),transparent_28%),linear-gradient(135deg,#07090c_0%,#0b0f14_48%,#050608_100%)] text-slate-100">
@@ -229,8 +253,10 @@ export default function DashboardPage() {
             <section id="overview" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <MetricCard
                 label="Lucro Liquido Total"
-                value="+R$ 48.920,40"
-                detail="+12,8% no mes atual"
+                value={`${totalNetResult >= 0 ? "+" : ""}${currency.format(
+                  totalNetResult
+                )}`}
+                detail={`${performanceReports.length} relatorios importados`}
                 icon={WalletCards}
                 variant="profit"
               />
@@ -243,14 +269,14 @@ export default function DashboardPage() {
               />
               <MetricCard
                 label="Taxa de Acerto"
-                value="68,4%"
-                detail="421 trades analisados"
+                value={`${weightedWinRate.toFixed(2).replace(".", ",")}%`}
+                detail={`${totalOperations} operacoes analisadas`}
                 icon={Gauge}
               />
               <MetricCard
                 label="Profit Factor"
-                value="2,31"
-                detail="Retorno ajustado ao risco"
+                value={profitFactor.toFixed(2).replace(".", ",")}
+                detail="Lucro bruto / prejuizo bruto"
                 icon={TrendingUp}
                 variant="profit"
               />
@@ -343,6 +369,64 @@ export default function DashboardPage() {
                   ))}
                 </div>
               </article>
+            </section>
+
+            <section className="rounded-lg border border-white/10 bg-graphite-850 p-4 md:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-semibold text-white">
+                    Relatorios de Performance Importados
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Consolidado extraido dos prints de resultado dos robos.
+                  </p>
+                </div>
+                <span className="rounded-md border border-profit/20 bg-profit/10 px-2.5 py-1 text-xs font-medium text-profit">
+                  {performanceReports.length} importados
+                </span>
+              </div>
+              <div className="mt-5 grid gap-3 xl:grid-cols-3">
+                {performanceReports.map((report) => (
+                  <article
+                    key={`${report.robotName}-${report.asset}-${report.reportDate}`}
+                    className="rounded-lg border border-white/10 bg-black/20 p-4"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="font-semibold text-white">{report.robotName}</h3>
+                        <p className="mt-1 font-mono text-sm text-slate-500">
+                          {report.asset} - {report.reportDate}
+                        </p>
+                      </div>
+                      <Pnl value={report.netResult} />
+                    </div>
+                    <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
+                      <div>
+                        <p className="text-xs text-slate-500">Operacoes</p>
+                        <p className="mt-1 text-slate-200">{report.operations}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-slate-500">Vencedoras</p>
+                        <p className="mt-1 text-profit">
+                          {report.winRate.toFixed(2).replace(".", ",")}%
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-slate-500">Lucro Bruto</p>
+                        <p className="mt-1 text-profit">
+                          {currency.format(report.grossProfit)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-slate-500">Prejuizo Bruto</p>
+                        <p className="mt-1 text-loss">
+                          {currency.format(report.grossLoss)}
+                        </p>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
             </section>
 
             <section id="robots" className="rounded-lg border border-white/10 bg-graphite-850 p-4 md:p-5">

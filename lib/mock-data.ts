@@ -118,5 +118,43 @@ export const mockDashboardData: DashboardData = {
       bias: "Atracao em lateralizacao",
       tone: "warning"
     }
+  ],
+  performanceReports: [
+    {
+      robotName: "AMANTE_VICIADO4",
+      asset: "WDOQ",
+      reportDate: "Ontem",
+      netResult: 595,
+      totalResult: 595,
+      grossProfit: 665,
+      grossLoss: -70,
+      operations: 11,
+      winRate: 90.91,
+      costs: 0
+    },
+    {
+      robotName: "AMANTE_VICIADO3",
+      asset: "WINQ",
+      reportDate: "Ontem",
+      netResult: 7883.5,
+      totalResult: 8130,
+      grossProfit: 8865,
+      grossLoss: -735,
+      operations: 19,
+      winRate: 94.74,
+      costs: -246.5
+    },
+    {
+      robotName: "AMANTE_VICIADO1",
+      asset: "WINQ",
+      reportDate: "Ontem",
+      netResult: 2952.5,
+      totalResult: 3026,
+      grossProfit: 3041,
+      grossLoss: -15,
+      operations: 29,
+      winRate: 96.55,
+      costs: -73.5
+    }
   ]
 };

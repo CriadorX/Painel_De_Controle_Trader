@@ -6,6 +6,7 @@ import type {
   EquityPoint,
   EventImpact,
   MarketZone,
+  PerformanceReport,
   Robot,
   RobotStatus,
   Trade,
@@ -46,8 +47,14 @@ export async function getDashboardData(): Promise<DashboardData> {
     return mockDashboardData;
   }
 
-  const [equityResult, robotsResult, tradesResult, eventsResult, zonesResult] =
-    await Promise.all([
+  const [
+    equityResult,
+    robotsResult,
+    tradesResult,
+    eventsResult,
+    zonesResult,
+    reportsResult
+  ] = await Promise.all([
       supabase.from("equity_curve").select("trade_date,equity").order("trade_date"),
       supabase.from("robots").select("name,asset,status,pnl,risk,strategy").order("name"),
       supabase
@@ -59,7 +66,13 @@ export async function getDashboardData(): Promise<DashboardData> {
         .from("economic_events")
         .select("event_time,title,impact,market")
         .order("event_time"),
-      supabase.from("market_zones").select("title,price_range,bias,tone").order("title")
+      supabase.from("market_zones").select("title,price_range,bias,tone").order("title"),
+      supabase
+        .from("performance_reports")
+        .select(
+          "robot_name,asset,report_date,net_result,total_result,gross_profit,gross_loss,operations,win_rate,costs"
+        )
+        .order("created_at", { ascending: false })
     ]);
 
   const hasError =
@@ -67,7 +80,8 @@ export async function getDashboardData(): Promise<DashboardData> {
     robotsResult.error ||
     tradesResult.error ||
     eventsResult.error ||
-    zonesResult.error;
+    zonesResult.error ||
+    reportsResult.error;
 
   if (hasError) {
     console.error("Supabase dashboard fetch failed", hasError);
@@ -112,11 +126,29 @@ export async function getDashboardData(): Promise<DashboardData> {
     tone: item.tone as ZoneTone
   }));
 
+  const performanceReports: PerformanceReport[] = (reportsResult.data ?? []).map(
+    (item) => ({
+      robotName: item.robot_name,
+      asset: item.asset,
+      reportDate: item.report_date,
+      netResult: Number(item.net_result),
+      totalResult: Number(item.total_result),
+      grossProfit: Number(item.gross_profit),
+      grossLoss: Number(item.gross_loss),
+      operations: Number(item.operations),
+      winRate: Number(item.win_rate),
+      costs: Number(item.costs)
+    })
+  );
+
   return {
     equityCurve: equityCurve.length ? equityCurve : mockDashboardData.equityCurve,
     robots: robots.length ? robots : mockDashboardData.robots,
     trades: trades.length ? trades : mockDashboardData.trades,
     events: events.length ? events : mockDashboardData.events,
-    zones: zones.length ? zones : mockDashboardData.zones
+    zones: zones.length ? zones : mockDashboardData.zones,
+    performanceReports: performanceReports.length
+      ? performanceReports
+      : mockDashboardData.performanceReports
   };
 }
