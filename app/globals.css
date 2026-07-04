@@ -24,6 +24,24 @@ body {
     sans-serif;
 }
 
+@keyframes market-tape {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.market-tape {
+  animation: market-tape 42s linear infinite;
+}
+
+.market-tape:hover {
+  animation-play-state: paused;
+}
+
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;

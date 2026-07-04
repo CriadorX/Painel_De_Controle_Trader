@@ -180,8 +180,10 @@ export default function DashboardPage() {
     zones,
     performanceReports,
     tradingWindows,
-    subscriptionPlans
+    subscriptionPlans,
+    marketTickers
   } = dashboardData;
+  const tickerLoop = [...marketTickers, ...marketTickers];
   const totalNetResult = performanceReports.reduce(
     (total, report) => total + report.netResult,
     0
@@ -265,7 +267,48 @@ export default function DashboardPage() {
         </aside>
 
         <section className="min-w-0 flex-1">
-          <header className="sticky top-0 z-20 border-b border-white/10 bg-graphite-950/85 px-4 py-4 backdrop-blur md:px-8">
+          <div className="sticky top-0 z-30 border-b border-white/10 bg-black/80 backdrop-blur">
+            <div className="flex h-9 items-center overflow-hidden">
+              <div className="market-tape flex min-w-max items-center gap-3 px-4">
+                {tickerLoop.map((ticker, index) => (
+                  <div
+                    key={`${ticker.symbol}-${index}`}
+                    className="flex items-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs"
+                  >
+                    <span className="font-mono font-semibold text-white">
+                      {ticker.symbol}
+                    </span>
+                    <span className="text-slate-500">{ticker.name}</span>
+                    <span
+                      className={cn(
+                        "font-mono",
+                        ticker.tone === "positive" && "text-profit",
+                        ticker.tone === "negative" && "text-loss",
+                        ticker.tone === "warning" && "text-warning",
+                        ticker.tone === "neutral" && "text-slate-300"
+                      )}
+                    >
+                      {ticker.lastPrice}
+                    </span>
+                    <span
+                      className={cn(
+                        "font-mono",
+                        ticker.changePercent > 0 && "text-profit",
+                        ticker.changePercent < 0 && "text-loss",
+                        ticker.changePercent === 0 && "text-slate-500"
+                      )}
+                    >
+                      {ticker.changePercent > 0 ? "+" : ""}
+                      {ticker.changePercent.toFixed(2).replace(".", ",")}%
+                    </span>
+                    <span className="text-slate-500">{ticker.bias}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <header className="sticky top-9 z-20 border-b border-white/10 bg-graphite-950/85 px-4 py-4 backdrop-blur md:px-8">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <button className="grid h-10 w-10 place-items-center rounded-md border border-white/10 bg-white/5 text-slate-300 xl:hidden">

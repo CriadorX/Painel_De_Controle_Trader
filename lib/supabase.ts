@@ -5,6 +5,8 @@ import type {
   EconomicEvent,
   EquityPoint,
   EventImpact,
+  MarketTicker,
+  MarketTickerTone,
   MarketZone,
   PerformanceReport,
   Robot,
@@ -51,6 +53,7 @@ export async function getDashboardData(): Promise<DashboardData> {
   }
 
   const [
+    tickersResult,
     equityResult,
     robotsResult,
     tradesResult,
@@ -60,6 +63,10 @@ export async function getDashboardData(): Promise<DashboardData> {
     windowsResult,
     plansResult
   ] = await Promise.all([
+      supabase
+        .from("market_tickers")
+        .select("symbol,name,last_price,change_percent,tone,bias,priority")
+        .order("priority"),
       supabase.from("equity_curve").select("trade_date,equity").order("trade_date"),
       supabase.from("robots").select("name,asset,status,pnl,risk,strategy").order("name"),
       supabase
@@ -100,7 +107,8 @@ export async function getDashboardData(): Promise<DashboardData> {
     zonesResult.error ||
     reportsResult.error ||
     windowsResult.error ||
-    plansResult.error;
+    plansResult.error ||
+    tickersResult.error;
 
   if (hasError) {
     console.error("Supabase dashboard fetch failed", hasError);
@@ -110,6 +118,16 @@ export async function getDashboardData(): Promise<DashboardData> {
   const equityCurve: EquityPoint[] = (equityResult.data ?? []).map((item) => ({
     day: formatDay(item.trade_date),
     equity: Number(item.equity)
+  }));
+
+  const marketTickers: MarketTicker[] = (tickersResult.data ?? []).map((item) => ({
+    symbol: item.symbol,
+    name: item.name,
+    lastPrice: item.last_price,
+    changePercent: Number(item.change_percent),
+    tone: item.tone as MarketTickerTone,
+    bias: item.bias,
+    priority: Number(item.priority)
   }));
 
   const robots: Robot[] = (robotsResult.data ?? []).map((item) => ({
@@ -200,6 +218,9 @@ export async function getDashboardData(): Promise<DashboardData> {
   );
 
   return {
+    marketTickers: marketTickers.length
+      ? marketTickers
+      : mockDashboardData.marketTickers,
     equityCurve: equityCurve.length ? equityCurve : mockDashboardData.equityCurve,
     robots: robots.length ? robots : mockDashboardData.robots,
     trades: trades.length ? trades : mockDashboardData.trades,

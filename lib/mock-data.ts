@@ -1,6 +1,71 @@
 import type { DashboardData } from "@/lib/types";
 
 export const mockDashboardData: DashboardData = {
+  marketTickers: [
+    {
+      symbol: "WIN",
+      name: "Mini Indice",
+      lastPrice: "Abertura B3",
+      changePercent: 0,
+      tone: "warning",
+      bias: "Prioridade para robos AMANTE_VICIADO1/3",
+      priority: 1
+    },
+    {
+      symbol: "WDO",
+      name: "Mini Dolar",
+      lastPrice: "Abertura B3",
+      changePercent: 0,
+      tone: "warning",
+      bias: "Monitorar 10:25-11:00",
+      priority: 2
+    },
+    {
+      symbol: "IBOV",
+      name: "Ibovespa",
+      lastPrice: "Fechado",
+      changePercent: 0,
+      tone: "neutral",
+      bias: "Referencia macro para WIN",
+      priority: 3
+    },
+    {
+      symbol: "DOL",
+      name: "Dolar Futuro",
+      lastPrice: "Fechado",
+      changePercent: 0,
+      tone: "neutral",
+      bias: "Referencia macro para WDO",
+      priority: 4
+    },
+    {
+      symbol: "SPX",
+      name: "S&P 500",
+      lastPrice: "Exterior",
+      changePercent: 0,
+      tone: "neutral",
+      bias: "Risco global",
+      priority: 5
+    },
+    {
+      symbol: "NASDAQ",
+      name: "Nasdaq",
+      lastPrice: "Exterior",
+      changePercent: 0,
+      tone: "neutral",
+      bias: "Tecnologia e apetite a risco",
+      priority: 6
+    },
+    {
+      symbol: "BTC",
+      name: "Bitcoin",
+      lastPrice: "24/7",
+      changePercent: 0,
+      tone: "neutral",
+      bias: "Sentimento de risco",
+      priority: 7
+    }
+  ],
   equityCurve: [
     { day: "01 Jul", equity: 124000 },
     { day: "02 Jul", equity: 125850 },
