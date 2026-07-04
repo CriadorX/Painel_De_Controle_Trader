@@ -9,8 +9,11 @@ import type {
   PerformanceReport,
   Robot,
   RobotStatus,
+  SubscriptionPlan,
   Trade,
   TradeSide,
+  TradingWindow,
+  TradingWindowAction,
   ZoneTone
 } from "@/lib/types";
 
@@ -53,7 +56,9 @@ export async function getDashboardData(): Promise<DashboardData> {
     tradesResult,
     eventsResult,
     zonesResult,
-    reportsResult
+    reportsResult,
+    windowsResult,
+    plansResult
   ] = await Promise.all([
       supabase.from("equity_curve").select("trade_date,equity").order("trade_date"),
       supabase.from("robots").select("name,asset,status,pnl,risk,strategy").order("name"),
@@ -72,7 +77,19 @@ export async function getDashboardData(): Promise<DashboardData> {
         .select(
           "robot_name,asset,report_date,net_result,total_result,gross_profit,gross_loss,operations,winners,losers,breakeven,win_rate,profit_factor,costs,average_result,average_winner,average_loser,max_winning_trade,max_losing_trade,max_drawdown,max_drawdown_percent,max_contracts,required_capital,capital_return_percent,max_equity"
         )
-        .order("created_at", { ascending: false })
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("trading_windows")
+        .select(
+          "robot_name,asset,start_time,end_time,action,confidence,reason,observed_result"
+        )
+        .order("start_time"),
+      supabase
+        .from("subscription_plans")
+        .select(
+          "robot_name,asset,plan_name,monthly_price,description,pix_url,card_url,status"
+        )
+        .order("monthly_price")
     ]);
 
   const hasError =
@@ -81,7 +98,9 @@ export async function getDashboardData(): Promise<DashboardData> {
     tradesResult.error ||
     eventsResult.error ||
     zonesResult.error ||
-    reportsResult.error;
+    reportsResult.error ||
+    windowsResult.error ||
+    plansResult.error;
 
   if (hasError) {
     console.error("Supabase dashboard fetch failed", hasError);
@@ -156,6 +175,30 @@ export async function getDashboardData(): Promise<DashboardData> {
     })
   );
 
+  const tradingWindows: TradingWindow[] = (windowsResult.data ?? []).map((item) => ({
+    robotName: item.robot_name,
+    asset: item.asset,
+    startTime: item.start_time.slice(0, 5),
+    endTime: item.end_time.slice(0, 5),
+    action: item.action as TradingWindowAction,
+    confidence: Number(item.confidence),
+    reason: item.reason,
+    observedResult: Number(item.observed_result)
+  }));
+
+  const subscriptionPlans: SubscriptionPlan[] = (plansResult.data ?? []).map(
+    (item) => ({
+      robotName: item.robot_name,
+      asset: item.asset,
+      planName: item.plan_name,
+      monthlyPrice: Number(item.monthly_price),
+      description: item.description,
+      pixUrl: item.pix_url,
+      cardUrl: item.card_url,
+      status: item.status as SubscriptionPlan["status"]
+    })
+  );
+
   return {
     equityCurve: equityCurve.length ? equityCurve : mockDashboardData.equityCurve,
     robots: robots.length ? robots : mockDashboardData.robots,
@@ -164,6 +207,12 @@ export async function getDashboardData(): Promise<DashboardData> {
     zones: zones.length ? zones : mockDashboardData.zones,
     performanceReports: performanceReports.length
       ? performanceReports
-      : mockDashboardData.performanceReports
+      : mockDashboardData.performanceReports,
+    tradingWindows: tradingWindows.length
+      ? tradingWindows
+      : mockDashboardData.tradingWindows,
+    subscriptionPlans: subscriptionPlans.length
+      ? subscriptionPlans
+      : mockDashboardData.subscriptionPlans
   };
 }

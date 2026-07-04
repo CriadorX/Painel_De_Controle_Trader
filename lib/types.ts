@@ -2,6 +2,7 @@ export type RobotStatus = "Rodando" | "Pausado";
 export type TradeSide = "Compra" | "Venda";
 export type EventImpact = "Alto" | "Medio" | "Baixo";
 export type ZoneTone = "profit" | "loss" | "warning";
+export type TradingWindowAction = "Ligar" | "Pausar" | "Desligar" | "Observar";
 
 export type EquityPoint = {
   day: string;
@@ -69,6 +70,28 @@ export type PerformanceReport = {
   maxEquity: number;
 };
 
+export type TradingWindow = {
+  robotName: string;
+  asset: string;
+  startTime: string;
+  endTime: string;
+  action: TradingWindowAction;
+  confidence: number;
+  reason: string;
+  observedResult: number;
+};
+
+export type SubscriptionPlan = {
+  robotName: string;
+  asset: string;
+  planName: string;
+  monthlyPrice: number;
+  description: string;
+  pixUrl: string;
+  cardUrl: string;
+  status: "Ativo" | "Em configuracao";
+};
+
 export type DashboardData = {
   equityCurve: EquityPoint[];
   robots: Robot[];
@@ -76,4 +99,6 @@ export type DashboardData = {
   events: EconomicEvent[];
   zones: MarketZone[];
   performanceReports: PerformanceReport[];
+  tradingWindows: TradingWindow[];
+  subscriptionPlans: SubscriptionPlan[];
 };

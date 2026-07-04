@@ -4,7 +4,9 @@ truncate table
   public.equity_curve,
   public.market_zones,
   public.economic_events,
-  public.performance_reports
+  public.performance_reports,
+  public.trading_windows,
+  public.subscription_plans
 restart identity;
 
 insert into public.robots (name, asset, status, pnl, risk, strategy) values
@@ -74,3 +76,24 @@ values
   ('AMANTE_VICIADO1', 'WINQ', 'Ontem', 2952.50, 3026.00, 3041.00, -15.00, 29, 28, 1, 0, 96.55, 202.73, -73.50, 101.81, 108.61, -15.00, 770.00, -15.00, -15.00, 0.51, 36, 1266538.00, 0.23, 3041.00),
   ('AMANTE_VICIADO3', 'WINQ', 'Ontem', 7883.50, 8130.00, 8865.00, -735.00, 19, 18, 1, 0, 94.74, 12.06, -246.50, 414.92, 492.50, -735.00, 1461.00, -735.00, -735.00, 9.32, 72, 2546007.00, 0.31, 8865.00),
   ('AMANTE_VICIADO4', 'WDOQ', 'Ontem', 595.00, 595.00, 665.00, -70.00, 11, 10, 1, 0, 90.91, 9.50, 0.00, 54.09, 66.50, -70.00, 125.00, -70.00, -70.00, 11.76, 4, 0.00, 0.00, 665.00);
+
+insert into public.trading_windows
+  (robot_name, asset, start_time, end_time, action, confidence, reason, observed_result)
+values
+  ('AMANTE_VICIADO1', 'WINQ', '09:00', '09:55', 'Ligar', 72, 'Inicio positivo, mas antes da janela de drawdown forte.', 789.00),
+  ('AMANTE_VICIADO1', 'WINQ', '10:05', '10:45', 'Pausar', 91, 'Print mostra maior regiao de queda e drawdown nesse intervalo.', -2210.00),
+  ('AMANTE_VICIADO1', 'WINQ', '10:45', '17:45', 'Ligar', 88, 'Recuperacao forte e curva mais estavel ate o fechamento.', 2952.50),
+  ('AMANTE_VICIADO3', 'WINQ', '10:05', '10:45', 'Pausar', 90, 'Mesmo padrao de drawdown do WIN no meio da manha.', -4360.00),
+  ('AMANTE_VICIADO3', 'WINQ', '10:50', '16:20', 'Ligar', 86, 'Melhor rampa de crescimento do dia, com alta taxa de acerto.', 8130.00),
+  ('AMANTE_VICIADO3', 'WINQ', '16:20', '16:55', 'Observar', 68, 'Volatilidade e recuo antes da retomada final.', -735.00),
+  ('AMANTE_VICIADO4', 'WDOQ', '09:20', '10:25', 'Ligar', 70, 'Bloco inicial positivo, mas com mais oscilacao.', 340.00),
+  ('AMANTE_VICIADO4', 'WDOQ', '10:25', '11:00', 'Pausar', 76, 'Regiao de perda de eficiencia antes do rompimento positivo.', -70.00),
+  ('AMANTE_VICIADO4', 'WDOQ', '11:00', '13:40', 'Ligar', 82, 'Melhor trecho da curva de patrimonio do WDO.', 595.00),
+  ('AMANTE_VICIADO4', 'WDOQ', '13:40', '17:45', 'Desligar', 64, 'Curva fica lateralizada; melhor preservar o lucro do dia.', 0.00);
+
+insert into public.subscription_plans
+  (robot_name, asset, plan_name, monthly_price, description, pix_url, card_url, status)
+values
+  ('AMANTE_VICIADO1', 'WINQ', 'WIN Conservador', 197.00, 'Acesso mensal ao robo com janelas operacionais recomendadas.', '#', '#', 'Em configuracao'),
+  ('AMANTE_VICIADO3', 'WINQ', 'WIN Performance', 297.00, 'Plano para operar WIN com acompanhamento de performance.', '#', '#', 'Em configuracao'),
+  ('AMANTE_VICIADO4', 'WDOQ', 'WDO Intraday', 197.00, 'Plano mensal focado no robo de dolar com controle de horario.', '#', '#', 'Em configuracao');

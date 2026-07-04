@@ -8,6 +8,8 @@ import {
   Bot,
   CalendarDays,
   ChevronDown,
+  Clock3,
+  CreditCard,
   Download,
   Gauge,
   LineChart,
@@ -16,6 +18,8 @@ import {
   PanelLeft,
   PauseCircle,
   PlayCircle,
+  Power,
+  QrCode,
   Settings2,
   ShieldCheck,
   TrendingDown,
@@ -40,7 +44,9 @@ const menu = [
   { label: "Visao Geral", icon: BarChart3, href: "#overview" },
   { label: "Meus Robos", icon: Bot, href: "#robots" },
   { label: "Relatorios", icon: LineChart, href: "#reports" },
+  { label: "Horarios", icon: Clock3, href: "#windows" },
   { label: "Risco", icon: ShieldCheck, href: "#risk" },
+  { label: "Assinaturas", icon: CreditCard, href: "#plans" },
   { label: "Calendario", icon: CalendarDays, href: "#calendar" }
 ];
 
@@ -114,6 +120,25 @@ function Pnl({ value }: { value: number }) {
   );
 }
 
+function ActionBadge({ action }: { action: string }) {
+  const Icon = action === "Ligar" ? PlayCircle : action === "Pausar" ? PauseCircle : Power;
+
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
+        action === "Ligar" && "border-profit/30 bg-profit/10 text-profit",
+        action === "Pausar" && "border-warning/30 bg-warning/10 text-warning",
+        action === "Desligar" && "border-loss/30 bg-loss/10 text-loss",
+        action === "Observar" && "border-white/10 bg-white/5 text-slate-300"
+      )}
+    >
+      <Icon size={14} />
+      {action}
+    </span>
+  );
+}
+
 export default function DashboardPage() {
   const [dashboardData, setDashboardData] =
     useState<DashboardData>(mockDashboardData);
@@ -147,8 +172,16 @@ export default function DashboardPage() {
     };
   }, []);
 
-  const { equityCurve, robots, trades, events, zones, performanceReports } =
-    dashboardData;
+  const {
+    equityCurve,
+    robots,
+    trades,
+    events,
+    zones,
+    performanceReports,
+    tradingWindows,
+    subscriptionPlans
+  } = dashboardData;
   const totalNetResult = performanceReports.reduce(
     (total, report) => total + report.netResult,
     0
@@ -483,6 +516,66 @@ export default function DashboardPage() {
               </div>
             </section>
 
+            <section id="windows" className="rounded-lg border border-white/10 bg-graphite-850 p-4 md:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-semibold text-white">
+                    Janelas Operacionais dos Robos
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Catalogo inicial dos horarios em que cada robo deve ligar,
+                    pausar, observar ou desligar.
+                  </p>
+                </div>
+                <span className="rounded-md border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-slate-300">
+                  Baseado nos prints importados
+                </span>
+              </div>
+              <div className="mt-5 overflow-x-auto">
+                <table className="w-full min-w-[860px] border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-white/10 text-xs uppercase tracking-[0.16em] text-slate-500">
+                      <th className="py-3 font-medium">Robo</th>
+                      <th className="py-3 font-medium">Ativo</th>
+                      <th className="py-3 font-medium">Horario</th>
+                      <th className="py-3 font-medium">Acao</th>
+                      <th className="py-3 font-medium">Confianca</th>
+                      <th className="py-3 font-medium">Motivo</th>
+                      <th className="py-3 text-right font-medium">Resultado Obs.</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {tradingWindows.map((window) => (
+                      <tr
+                        key={`${window.robotName}-${window.startTime}-${window.endTime}`}
+                        className="border-b border-white/5"
+                      >
+                        <td className="py-3 font-medium text-white">
+                          {window.robotName}
+                        </td>
+                        <td className="py-3 font-mono text-slate-300">
+                          {window.asset}
+                        </td>
+                        <td className="py-3 font-mono text-slate-300">
+                          {window.startTime} - {window.endTime}
+                        </td>
+                        <td className="py-3">
+                          <ActionBadge action={window.action} />
+                        </td>
+                        <td className="py-3 text-slate-300">{window.confidence}%</td>
+                        <td className="max-w-[360px] py-3 text-slate-500">
+                          {window.reason}
+                        </td>
+                        <td className="py-3 text-right">
+                          <Pnl value={window.observedResult} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
             <section id="robots" className="rounded-lg border border-white/10 bg-graphite-850 p-4 md:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -521,6 +614,82 @@ export default function DashboardPage() {
                           <Pnl value={robot.pnl} />
                         </p>
                       </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            <section id="plans" className="rounded-lg border border-white/10 bg-graphite-850 p-4 md:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-semibold text-white">
+                    Assinaturas dos Robos
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Campo comercial para vender acesso mensal via Pix ou cartao.
+                  </p>
+                </div>
+                <span className="rounded-md border border-warning/20 bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning">
+                  Checkout em configuracao
+                </span>
+              </div>
+              <div className="mt-5 grid gap-3 lg:grid-cols-3">
+                {subscriptionPlans.map((plan) => (
+                  <article
+                    key={`${plan.robotName}-${plan.planName}`}
+                    className="rounded-lg border border-white/10 bg-black/20 p-4"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="font-semibold text-white">{plan.planName}</h3>
+                        <p className="mt-1 font-mono text-sm text-slate-500">
+                          {plan.robotName} - {plan.asset}
+                        </p>
+                      </div>
+                      <span
+                        className={cn(
+                          "rounded-full border px-2.5 py-1 text-xs font-medium",
+                          plan.status === "Ativo"
+                            ? "border-profit/30 bg-profit/10 text-profit"
+                            : "border-warning/30 bg-warning/10 text-warning"
+                        )}
+                      >
+                        {plan.status}
+                      </span>
+                    </div>
+                    <strong className="mt-5 block text-2xl font-semibold text-white">
+                      {currency.format(plan.monthlyPrice)}
+                      <span className="text-sm font-normal text-slate-500">/mes</span>
+                    </strong>
+                    <p className="mt-3 min-h-[48px] text-sm leading-6 text-slate-500">
+                      {plan.description}
+                    </p>
+                    <div className="mt-5 grid grid-cols-2 gap-2">
+                      <a
+                        href={plan.pixUrl}
+                        className={cn(
+                          "inline-flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-medium",
+                          plan.pixUrl === "#"
+                            ? "pointer-events-none border-white/10 bg-white/5 text-slate-500"
+                            : "border-profit/30 bg-profit/10 text-profit"
+                        )}
+                      >
+                        <QrCode size={16} />
+                        Pix
+                      </a>
+                      <a
+                        href={plan.cardUrl}
+                        className={cn(
+                          "inline-flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-medium",
+                          plan.cardUrl === "#"
+                            ? "pointer-events-none border-white/10 bg-white/5 text-slate-500"
+                            : "border-profit/30 bg-profit/10 text-profit"
+                        )}
+                      >
+                        <CreditCard size={16} />
+                        Cartao
+                      </a>
                     </div>
                   </article>
                 ))}

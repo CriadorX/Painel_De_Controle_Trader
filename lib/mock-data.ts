@@ -201,5 +201,139 @@ export const mockDashboardData: DashboardData = {
       capitalReturnPercent: 0.23,
       maxEquity: 3041
     }
+  ],
+  tradingWindows: [
+    {
+      robotName: "AMANTE_VICIADO1",
+      asset: "WINQ",
+      startTime: "09:00",
+      endTime: "09:55",
+      action: "Ligar",
+      confidence: 72,
+      reason: "Inicio positivo, mas antes da janela de drawdown forte.",
+      observedResult: 789
+    },
+    {
+      robotName: "AMANTE_VICIADO1",
+      asset: "WINQ",
+      startTime: "10:05",
+      endTime: "10:45",
+      action: "Pausar",
+      confidence: 91,
+      reason: "Print mostra maior regiao de queda e drawdown nesse intervalo.",
+      observedResult: -2210
+    },
+    {
+      robotName: "AMANTE_VICIADO1",
+      asset: "WINQ",
+      startTime: "10:45",
+      endTime: "17:45",
+      action: "Ligar",
+      confidence: 88,
+      reason: "Recuperacao forte e curva mais estavel ate o fechamento.",
+      observedResult: 2952.5
+    },
+    {
+      robotName: "AMANTE_VICIADO3",
+      asset: "WINQ",
+      startTime: "10:05",
+      endTime: "10:45",
+      action: "Pausar",
+      confidence: 90,
+      reason: "Mesmo padrao de drawdown do WIN no meio da manha.",
+      observedResult: -4360
+    },
+    {
+      robotName: "AMANTE_VICIADO3",
+      asset: "WINQ",
+      startTime: "10:50",
+      endTime: "16:20",
+      action: "Ligar",
+      confidence: 86,
+      reason: "Melhor rampa de crescimento do dia, com alta taxa de acerto.",
+      observedResult: 8130
+    },
+    {
+      robotName: "AMANTE_VICIADO3",
+      asset: "WINQ",
+      startTime: "16:20",
+      endTime: "16:55",
+      action: "Observar",
+      confidence: 68,
+      reason: "Volatilidade e recuo antes da retomada final.",
+      observedResult: -735
+    },
+    {
+      robotName: "AMANTE_VICIADO4",
+      asset: "WDOQ",
+      startTime: "09:20",
+      endTime: "10:25",
+      action: "Ligar",
+      confidence: 70,
+      reason: "Bloco inicial positivo, mas com mais oscilacao.",
+      observedResult: 340
+    },
+    {
+      robotName: "AMANTE_VICIADO4",
+      asset: "WDOQ",
+      startTime: "10:25",
+      endTime: "11:00",
+      action: "Pausar",
+      confidence: 76,
+      reason: "Regiao de perda de eficiencia antes do rompimento positivo.",
+      observedResult: -70
+    },
+    {
+      robotName: "AMANTE_VICIADO4",
+      asset: "WDOQ",
+      startTime: "11:00",
+      endTime: "13:40",
+      action: "Ligar",
+      confidence: 82,
+      reason: "Melhor trecho da curva de patrimonio do WDO.",
+      observedResult: 595
+    },
+    {
+      robotName: "AMANTE_VICIADO4",
+      asset: "WDOQ",
+      startTime: "13:40",
+      endTime: "17:45",
+      action: "Desligar",
+      confidence: 64,
+      reason: "Curva fica lateralizada; melhor preservar o lucro do dia.",
+      observedResult: 0
+    }
+  ],
+  subscriptionPlans: [
+    {
+      robotName: "AMANTE_VICIADO1",
+      asset: "WINQ",
+      planName: "WIN Conservador",
+      monthlyPrice: 197,
+      description: "Acesso mensal ao robo com janelas operacionais recomendadas.",
+      pixUrl: "#",
+      cardUrl: "#",
+      status: "Em configuracao"
+    },
+    {
+      robotName: "AMANTE_VICIADO3",
+      asset: "WINQ",
+      planName: "WIN Performance",
+      monthlyPrice: 297,
+      description: "Plano para operar WIN com acompanhamento de performance.",
+      pixUrl: "#",
+      cardUrl: "#",
+      status: "Em configuracao"
+    },
+    {
+      robotName: "AMANTE_VICIADO4",
+      asset: "WDOQ",
+      planName: "WDO Intraday",
+      monthlyPrice: 197,
+      description: "Plano mensal focado no robo de dolar com controle de horario.",
+      pixUrl: "#",
+      cardUrl: "#",
+      status: "Em configuracao"
+    }
   ]
 };
