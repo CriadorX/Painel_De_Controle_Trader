@@ -50,8 +50,23 @@ export type PerformanceReport = {
   grossProfit: number;
   grossLoss: number;
   operations: number;
+  winners: number;
+  losers: number;
+  breakeven: number;
   winRate: number;
+  profitFactor: number;
   costs: number;
+  averageResult: number;
+  averageWinner: number;
+  averageLoser: number;
+  maxWinningTrade: number;
+  maxLosingTrade: number;
+  maxDrawdown: number;
+  maxDrawdownPercent: number;
+  maxContracts: number;
+  requiredCapital: number;
+  capitalReturnPercent: number;
+  maxEquity: number;
 };
 
 export type DashboardData = {

@@ -70,7 +70,7 @@ export async function getDashboardData(): Promise<DashboardData> {
       supabase
         .from("performance_reports")
         .select(
-          "robot_name,asset,report_date,net_result,total_result,gross_profit,gross_loss,operations,win_rate,costs"
+          "robot_name,asset,report_date,net_result,total_result,gross_profit,gross_loss,operations,winners,losers,breakeven,win_rate,profit_factor,costs,average_result,average_winner,average_loser,max_winning_trade,max_losing_trade,max_drawdown,max_drawdown_percent,max_contracts,required_capital,capital_return_percent,max_equity"
         )
         .order("created_at", { ascending: false })
     ]);
@@ -136,8 +136,23 @@ export async function getDashboardData(): Promise<DashboardData> {
       grossProfit: Number(item.gross_profit),
       grossLoss: Number(item.gross_loss),
       operations: Number(item.operations),
+      winners: Number(item.winners),
+      losers: Number(item.losers),
+      breakeven: Number(item.breakeven),
       winRate: Number(item.win_rate),
-      costs: Number(item.costs)
+      profitFactor: Number(item.profit_factor),
+      costs: Number(item.costs),
+      averageResult: Number(item.average_result),
+      averageWinner: Number(item.average_winner),
+      averageLoser: Number(item.average_loser),
+      maxWinningTrade: Number(item.max_winning_trade),
+      maxLosingTrade: Number(item.max_losing_trade),
+      maxDrawdown: Number(item.max_drawdown),
+      maxDrawdownPercent: Number(item.max_drawdown_percent),
+      maxContracts: Number(item.max_contracts),
+      requiredCapital: Number(item.required_capital),
+      capitalReturnPercent: Number(item.capital_return_percent),
+      maxEquity: Number(item.max_equity)
     })
   );
 

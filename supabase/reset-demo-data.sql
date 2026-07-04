@@ -43,8 +43,34 @@ insert into public.economic_events (event_time, title, impact, market) values
   ('15:00', 'Discurso FOMC', 'Alto', 'Global');
 
 insert into public.performance_reports
-  (robot_name, asset, report_date, net_result, total_result, gross_profit, gross_loss, operations, win_rate, costs)
+  (
+    robot_name,
+    asset,
+    report_date,
+    net_result,
+    total_result,
+    gross_profit,
+    gross_loss,
+    operations,
+    winners,
+    losers,
+    breakeven,
+    win_rate,
+    profit_factor,
+    costs,
+    average_result,
+    average_winner,
+    average_loser,
+    max_winning_trade,
+    max_losing_trade,
+    max_drawdown,
+    max_drawdown_percent,
+    max_contracts,
+    required_capital,
+    capital_return_percent,
+    max_equity
+  )
 values
-  ('AMANTE_VICIADO4', 'WDOQ', 'Ontem', 595.00, 595.00, 665.00, -70.00, 11, 90.91, 0.00),
-  ('AMANTE_VICIADO3', 'WINQ', 'Ontem', 7883.50, 8130.00, 8865.00, -735.00, 19, 94.74, -246.50),
-  ('AMANTE_VICIADO1', 'WINQ', 'Ontem', 2952.50, 3026.00, 3041.00, -15.00, 29, 96.55, -73.50);
+  ('AMANTE_VICIADO1', 'WINQ', 'Ontem', 2952.50, 3026.00, 3041.00, -15.00, 29, 28, 1, 0, 96.55, 202.73, -73.50, 101.81, 108.61, -15.00, 770.00, -15.00, -15.00, 0.51, 36, 1266538.00, 0.23, 3041.00),
+  ('AMANTE_VICIADO3', 'WINQ', 'Ontem', 7883.50, 8130.00, 8865.00, -735.00, 19, 18, 1, 0, 94.74, 12.06, -246.50, 414.92, 492.50, -735.00, 1461.00, -735.00, -735.00, 9.32, 72, 2546007.00, 0.31, 8865.00),
+  ('AMANTE_VICIADO4', 'WDOQ', 'Ontem', 595.00, 595.00, 665.00, -70.00, 11, 10, 1, 0, 90.91, 9.50, 0.00, 54.09, 66.50, -70.00, 125.00, -70.00, -70.00, 11.76, 4, 0.00, 0.00, 665.00);

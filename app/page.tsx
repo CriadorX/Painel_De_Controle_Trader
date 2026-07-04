@@ -171,7 +171,21 @@ export default function DashboardPage() {
           0
         ) / totalOperations
       : 0;
-  const profitFactor = grossLoss > 0 ? grossProfit / grossLoss : grossProfit;
+  const profitFactor = performanceReports.length
+    ? performanceReports.reduce((total, report) => total + report.profitFactor, 0) /
+      performanceReports.length
+    : grossLoss > 0
+      ? grossProfit / grossLoss
+      : grossProfit;
+  const maxDrawdownReport = performanceReports.reduce(
+    (maxReport, report) =>
+      report.maxDrawdownPercent > maxReport.maxDrawdownPercent ? report : maxReport,
+    performanceReports[0] ?? {
+      maxDrawdown: -2500,
+      maxDrawdownPercent: 4.72,
+      robotName: "Limite de risco"
+    }
+  );
 
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,rgba(34,245,141,0.08),transparent_28%),linear-gradient(135deg,#07090c_0%,#0b0f14_48%,#050608_100%)] text-slate-100">
@@ -262,8 +276,12 @@ export default function DashboardPage() {
               />
               <MetricCard
                 label="Drawdown Maximo"
-                value="-4,72%"
-                detail="Dentro do limite de risco"
+                value={`-${maxDrawdownReport.maxDrawdownPercent
+                  .toFixed(2)
+                  .replace(".", ",")}%`}
+                detail={`${maxDrawdownReport.robotName} - ${currency.format(
+                  maxDrawdownReport.maxDrawdown
+                )}`}
                 icon={TrendingDown}
                 variant="loss"
               />
@@ -408,7 +426,21 @@ export default function DashboardPage() {
                       <div>
                         <p className="text-xs text-slate-500">Vencedoras</p>
                         <p className="mt-1 text-profit">
+                          {report.winners}/{report.operations} -{" "}
                           {report.winRate.toFixed(2).replace(".", ",")}%
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-slate-500">Profit Factor</p>
+                        <p className="mt-1 text-slate-200">
+                          {report.profitFactor.toFixed(2).replace(".", ",")}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-slate-500">Drawdown</p>
+                        <p className="mt-1 text-loss">
+                          {currency.format(report.maxDrawdown)} -{" "}
+                          {report.maxDrawdownPercent.toFixed(2).replace(".", ",")}%
                         </p>
                       </div>
                       <div>
@@ -421,6 +453,28 @@ export default function DashboardPage() {
                         <p className="text-xs text-slate-500">Prejuizo Bruto</p>
                         <p className="mt-1 text-loss">
                           {currency.format(report.grossLoss)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-slate-500">Maior Gain</p>
+                        <p className="mt-1 text-profit">
+                          {currency.format(report.maxWinningTrade)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-slate-500">Maior Loss</p>
+                        <p className="mt-1 text-loss">
+                          {currency.format(report.maxLosingTrade)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-slate-500">Contratos Max.</p>
+                        <p className="mt-1 text-slate-200">{report.maxContracts}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-slate-500">Retorno Capital</p>
+                        <p className="mt-1 text-slate-200">
+                          {report.capitalReturnPercent.toFixed(2).replace(".", ",")}%
                         </p>
                       </div>
                     </div>
