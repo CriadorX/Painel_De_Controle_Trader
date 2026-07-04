@@ -1,0 +1,122 @@
+import type { DashboardData } from "@/lib/types";
+
+export const mockDashboardData: DashboardData = {
+  equityCurve: [
+    { day: "01 Jul", equity: 124000 },
+    { day: "02 Jul", equity: 125850 },
+    { day: "03 Jul", equity: 124900 },
+    { day: "04 Jul", equity: 128700 },
+    { day: "05 Jul", equity: 130250 },
+    { day: "08 Jul", equity: 129680 },
+    { day: "09 Jul", equity: 132440 },
+    { day: "10 Jul", equity: 135120 },
+    { day: "11 Jul", equity: 133960 },
+    { day: "12 Jul", equity: 137800 }
+  ],
+  robots: [
+    {
+      name: "Robo Tendencia",
+      asset: "WIN",
+      status: "Rodando",
+      pnl: 1840.75,
+      risk: "Moderado",
+      strategy: "Breakout + pullback"
+    },
+    {
+      name: "Robo Exaustao",
+      asset: "WDO",
+      status: "Rodando",
+      pnl: -320.5,
+      risk: "Conservador",
+      strategy: "Order block reversao"
+    },
+    {
+      name: "Robo Square",
+      asset: "EURUSD",
+      status: "Pausado",
+      pnl: 0,
+      risk: "Baixo",
+      strategy: "Demanda/oferta"
+    },
+    {
+      name: "Robo POC Magnet",
+      asset: "WIN",
+      status: "Rodando",
+      pnl: 925,
+      risk: "Dinamico",
+      strategy: "Volume Profile"
+    }
+  ],
+  trades: [
+    {
+      time: "04/07/2026 09:12",
+      asset: "WINQ26",
+      side: "Compra",
+      entry: "131.420",
+      exit: "131.765",
+      result: 690,
+      points: "+345 pts"
+    },
+    {
+      time: "04/07/2026 10:08",
+      asset: "WDOQ26",
+      side: "Venda",
+      entry: "5.487,50",
+      exit: "5.481,00",
+      result: 650,
+      points: "+6,5 pts"
+    },
+    {
+      time: "04/07/2026 11:31",
+      asset: "EURUSD",
+      side: "Compra",
+      entry: "1.08210",
+      exit: "1.08080",
+      result: -130,
+      points: "-13 pips"
+    },
+    {
+      time: "04/07/2026 12:44",
+      asset: "WINQ26",
+      side: "Venda",
+      entry: "132.010",
+      exit: "131.720",
+      result: 580,
+      points: "+290 pts"
+    },
+    {
+      time: "04/07/2026 14:02",
+      asset: "WDOQ26",
+      side: "Compra",
+      entry: "5.472,00",
+      exit: "5.475,50",
+      result: 350,
+      points: "+3,5 pts"
+    }
+  ],
+  events: [
+    { time: "09:30", title: "Payroll EUA", impact: "Alto", market: "USD, Indices" },
+    { time: "11:00", title: "PMI Servicos", impact: "Medio", market: "EUR" },
+    { time: "15:00", title: "Discurso FOMC", impact: "Alto", market: "Global" }
+  ],
+  zones: [
+    {
+      title: "Demanda WIN",
+      range: "130.850 - 131.050",
+      bias: "Compra em pullback",
+      tone: "profit"
+    },
+    {
+      title: "Oferta WDO",
+      range: "5.492,00 - 5.498,50",
+      bias: "Venda em rejeicao",
+      tone: "loss"
+    },
+    {
+      title: "POC Intraday",
+      range: "131.620",
+      bias: "Atracao em lateralizacao",
+      tone: "warning"
+    }
+  ]
+};

@@ -1,0 +1,42 @@
+truncate table
+  public.trades,
+  public.robots,
+  public.equity_curve,
+  public.market_zones,
+  public.economic_events
+restart identity;
+
+insert into public.robots (name, asset, status, pnl, risk, strategy) values
+  ('Robo Tendencia', 'WIN', 'Rodando', 1840.75, 'Moderado', 'Breakout + pullback'),
+  ('Robo Exaustao', 'WDO', 'Rodando', -320.50, 'Conservador', 'Order block reversao'),
+  ('Robo Square', 'EURUSD', 'Pausado', 0, 'Baixo', 'Demanda/oferta'),
+  ('Robo POC Magnet', 'WIN', 'Rodando', 925.00, 'Dinamico', 'Volume Profile');
+
+insert into public.equity_curve (trade_date, equity) values
+  ('2026-07-01', 124000),
+  ('2026-07-02', 125850),
+  ('2026-07-03', 124900),
+  ('2026-07-04', 128700),
+  ('2026-07-05', 130250),
+  ('2026-07-08', 129680),
+  ('2026-07-09', 132440),
+  ('2026-07-10', 135120),
+  ('2026-07-11', 133960),
+  ('2026-07-12', 137800);
+
+insert into public.trades (executed_at, asset, side, entry_price, exit_price, result, points) values
+  ('2026-07-04 09:12:00-03', 'WINQ26', 'Compra', '131.420', '131.765', 690, '+345 pts'),
+  ('2026-07-04 10:08:00-03', 'WDOQ26', 'Venda', '5.487,50', '5.481,00', 650, '+6,5 pts'),
+  ('2026-07-04 11:31:00-03', 'EURUSD', 'Compra', '1.08210', '1.08080', -130, '-13 pips'),
+  ('2026-07-04 12:44:00-03', 'WINQ26', 'Venda', '132.010', '131.720', 580, '+290 pts'),
+  ('2026-07-04 14:02:00-03', 'WDOQ26', 'Compra', '5.472,00', '5.475,50', 350, '+3,5 pts');
+
+insert into public.market_zones (title, price_range, bias, tone) values
+  ('Demanda WIN', '130.850 - 131.050', 'Compra em pullback', 'profit'),
+  ('Oferta WDO', '5.492,00 - 5.498,50', 'Venda em rejeicao', 'loss'),
+  ('POC Intraday', '131.620', 'Atracao em lateralizacao', 'warning');
+
+insert into public.economic_events (event_time, title, impact, market) values
+  ('09:30', 'Payroll EUA', 'Alto', 'USD, Indices'),
+  ('11:00', 'PMI Servicos', 'Medio', 'EUR'),
+  ('15:00', 'Discurso FOMC', 'Alto', 'Global');
